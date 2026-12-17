@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Marble Marcher</title>
+  <link rel="icon" href="/marble/MarbleMarcher.png">
+  <link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" class="icons" aria-hidden="true">
+    <symbol id="sliders" viewBox="0 0 24 24"><path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></symbol>
+    <symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="pause" viewBox="0 0 24 24"><path stroke-width="3.5" d="M8 5v14m8-14v14"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path d="M6 4v16l13-8Z" fill="currentColor"/></symbol>
+    <symbol id="expand" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></symbol>
+    <symbol id="shrink" viewBox="0 0 24 24"><path d="M4 9h5V4m6 0v5h5M4 15h5v5m6 0v-5h5"/></symbol>
+    <symbol id="reset" viewBox="0 0 24 24"><path d="M4 10a8.3 8.3 0 1 1 1.4 7M4 5v5h5"/></symbol>
+    <symbol id="gauge" viewBox="0 0 24 24"><path d="M3.3 19a10 10 0 1 1 17.4 0H3.3ZM12 14l4.7-5.3"/><circle cx="12" cy="14" r="1"/></symbol>
+    <symbol id="screen" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M8 21h8m-4-3v3"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="flag" viewBox="0 0 24 24"><path d="M5 21V4m0 1c5-6 8 4 15-1v10c-7 5-10-5-15 1"/></symbol>
+    <symbol id="time" viewBox="0 0 24 24"><circle cx="12" cy="14" r="8"/><path d="M10 2h4m-2 4V2m6 6 2-2m-8 8 3-4"/></symbol>
+    <symbol id="back" viewBox="0 0 24 24"><path d="m10 5-7 7 7 7M3 12h18"/></symbol>
+    <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3"/></symbol>
+  </svg>
+  <main id="stage" aria-label="Фрактальный архипелаг"></main>
+  <section id="title-screen" aria-label="Главное меню" hidden>
+    <h1><span>Marble</span> <span>Marcher</span></h1>
+    <div class="choices" id="title-actions">
+      <button id="begin" disabled>Играть</button>
+      <button data-go="levels">Уровни</button>
+      <button data-go="controls">Управление</button>
+      <button data-go="settings">Настройки</button>
+      <button id="saver">Заставка</button>
+    </div>
+    <div id="credits">
+      <span>© CodeParade</span>
+      <span>Порт — Randommist</span>
+      <span>Музыка — PettyTheft</span>
+    </div>
+  </section>
+  <button id="leave-saver" hidden>Назад</button>
+  <div id="campaign-hud">
+    <div id="campaign-title"></div>
+    <div id="campaign-clock" hidden></div>
+    <div id="run-clock" hidden></div>
+    <div id="count"></div>
+    <div id="intro" hidden></div>
+    <img id="arrow" src="/marble/arrow.png" alt="" hidden>
+    <div id="start-hint"><span class="desktop-help">Нажми W для старта</span><span class="touch-help">Коснись экрана для старта</span></div>
+  </div>
+  <button id="level-picker" title="Выбор уровня (L)" aria-label="Выбор уровня" disabled>
+    <svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>
+    <span></span>
+  </button>
+  <header>
+    <b id="bridges-title">Marble Marcher</b>
+    <nav>
+      <button class="icon" id="sound" aria-pressed="true" title="Выключить звук"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3Z"/><path class="on" d="M16 8q4 4 0 8M19 5q7 7 0 14"/><path class="off" d="m16 9 6 6m0-6-6 6"/></svg></button>
+      <button class="icon" id="toggle" title="Пауза (пробел)"><svg><use href="#pause"/></svg></button>
+      <button class="icon" id="home" title="Начать заново (R)"><svg><use href="#reset"/></svg></button>
+      <button class="icon" id="fold" aria-expanded="false" title="Рендеринг и тест"><svg><use href="#sliders"/></svg></button>
+      <button class="icon" id="full" title="На весь экран (F)"><svg><use href="#expand"/></svg></button>
+    </nav>
+  </header>
+  <section id="level"><svg><use href="#flag"/></svg>01 · Небесные мосты <span><svg><use href="#time"/></svg><b id="clock">00:00.00</b></span></section>
+  <dialog id="settings" aria-labelledby="settings-title">
+    <h2 id="settings-title" tabindex="-1" autofocus>Настройки</h2>
+    <div id="basic">
+      <button id="audio-option" class="setting-row" role="switch" aria-checked="true">Звук</button>
+      <button id="fullscreen-option" class="setting-row" role="switch" aria-checked="false">Полный экран</button>
+      <button id="floating-stick" hidden class="setting-row" role="switch" aria-checked="true">Плавающий джойстик</button>
+      <h3 id="quality-title">Качество графики</h3>
+      <div id="quality" class="segment" role="group" aria-labelledby="quality-title">
+        <button data-preset="low">Низкое</button>
+        <button data-preset="medium">Среднее</button>
+        <button data-preset="high">Высокое</button>
+        <button data-preset="ultra">Ультра</button>
+      </div>
+      <button id="advanced" class="setting-row">Расширенные настройки<svg aria-hidden="true"><use href="#down"/></svg></button>
+    </div>
+    <fieldset id="options" hidden>
+      <div id="api-label">Рендерер</div>
+      <div class="segment" role="group" aria-labelledby="api-label">
+        <button id="gl" aria-pressed="false" disabled>WebGL 2</button>
+        <button id="gpu" aria-pressed="false" disabled>WebGPU</button>
+      </div>
+      <label for="aa">Сглаживание</label>
+      <div class="select"><select id="aa"><option value="off">Выкл.</option><option value="fxaa">FXAA</option><option value="ssaa2">SSAA 2×</option><option value="ssaa4">SSAA 4×</option></select><svg><use href="#down"/></svg></div>
+      <label for="detail">Детализация</label>
+      <div class="select"><select id="detail"><option value="low">Низкая</option><option value="medium">Средняя</option><option value="high">Высокая</option><option value="ultra">Ультра</option></select><svg><use href="#down"/></svg></div>
+      <label for="shadows">Качество теней</label>
+      <div class="select"><select id="shadows"><option value="low">Низкое</option><option value="medium">Среднее</option><option value="high">Высокое</option></select><svg><use href="#down"/></svg></div>
+      <label class="setting-row">Автомасштаб<input id="auto" type="checkbox" role="switch"></label>
+      <label for="scale" id="scale-label">Масштаб</label>
+      <div class="scale-control">
+        <input id="scale" type="range" min="20" max="100" step="5" value="100">
+        <output id="percent" for="scale"></output>
+      </div>
+    </fieldset>
+    <div class="settings-actions">
+      <button id="run" hidden disabled><svg><use href="#gauge"/></svg><span>Запустить тест</span></button>
+      <button class="back" id="closePanel"><svg><use href="#back"/></svg>Назад</button>
+    </div>
+  </dialog>
+  <button id="stop-test" hidden>Остановить тест</button>
+  <div id="stick" aria-hidden="true"><div></div></div>
+  <section id="metrics" aria-label="Производительность">
+    <div><strong id="fps">–</strong> FPS<svg viewBox="0 0 74 26"><polyline id="plot" points=""/></svg></div>
+    <div><b id="ms">–</b> мс</div>
+    <div><svg><use href="#screen"/></svg><b id="resolution">–</b></div>
+  </section>
+  <div id="message" role="status" hidden></div>
+  <dialog id="results">
+    <form method="dialog"><button class="icon" title="Закрыть"><svg><use href="#close"/></svg></button></form>
+    <h2>Результаты теста</h2>
+    <p id="conditions"></p>
+    <table><thead><tr><th>API</th><th>Ср. FPS</th><th>Ср. мс</th><th>P95 мс</th><th>GPU мс</th></tr></thead><tbody></tbody></table>
+    <p id="notes"></p>
+  </dialog>
+  <dialog id="win">
+    <svg><use href="#flag"/></svg>
+    <h2 id="win-title">Уровень пройден!</h2>
+    <strong id="result"></strong>
+    <p id="best"></p>
+    <button id="next"></button>
+    <button id="retry"><svg><use href="#reset"/></svg>Ещё раз</button>
+    <button id="win-levels">Выбор уровня</button>
+    <button id="win-title-menu" data-go="title">Главное меню</button>
+  </dialog>
+  <dialog id="levels" aria-labelledby="levels-title">
+    <form method="dialog"><button class="icon" title="Закрыть"><svg><use href="#close"/></svg></button></form>
+    <h2 id="levels-title">Уровни</h2>
+    <p id="campaign-progress"></p>
+    <div id="level-list"></div>
+    <div id="level-pages"><button id="previous-page" aria-label="Предыдущая страница"><svg><use href="#back"/></svg></button><span id="page-number"></span><button id="next-page" aria-label="Следующая страница"><svg><use href="#back"/></svg></button></div>
+    <footer>
+      <button id="resume"></button>
+    </footer>
+  </dialog>
+  <dialog id="pause-menu" aria-labelledby="paused-title">
+    <h2 id="paused-title">Пауза</h2>
+    <div class="choices">
+      <button id="continue">Продолжить</button>
+      <button data-go="restart">Заново</button>
+      <button data-go="levels">Уровни</button>
+      <button data-go="controls">Управление</button>
+      <button data-go="settings">Настройки</button>
+      <button data-go="title">Главное меню</button>
+    </div>
+  </dialog>
+  <dialog id="controls" aria-label="Управление">
+    <h2>Управление</h2>
+    <p>Докати шар до красного флага как можно быстрее.</p>
+    <dl class="desktop-help">
+      <dt>Катить шар</dt><dd>WASD или стрелки</dd>
+      <dt>Камера</dt><dd>Движение мыши</dd>
+      <dt>Масштаб</dt><dd>Колесо мыши</dd>
+      <dt>Заново</dt><dd>R или правая кнопка</dd>
+      <dt>Пауза</dt><dd>Esc или пробел</dd>
+      <dt>Пропустить облёт</dt><dd>Enter</dd>
+      <dt>Уровни</dt><dd>L</dd>
+    </dl>
+    <dl class="touch-help">
+      <dt>Катить шар</dt><dd id="move-hint">Веди пальцем слева</dd>
+      <dt>Камера</dt><dd>Веди пальцем справа</dd>
+      <dt>Масштаб</dt><dd>Два пальца справа</dd>
+      <dt>Ускорить облёт</dt><dd>Удерживай справа</dd>
+      <dt>Заново</dt><dd><svg aria-label="Кнопка повтора" role="img"><use href="#reset"/></svg></dd>
+      <dt>Пауза</dt><dd><svg aria-label="Кнопка паузы" role="img"><use href="#pause"/></svg></dd>
+      <dt>Уровни</dt><dd>Номер уровня</dd>
+    </dl>
+    <form method="dialog"><button class="back"><svg><use href="#back"/></svg>Назад</button></form>
+  </dialog>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

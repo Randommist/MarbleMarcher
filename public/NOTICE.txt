@@ -1,0 +1,20 @@
+Marble Marcher
+Original game and code copyright (C) 2018 CodeParade (HackerPoet).
+Rust, WebAssembly and TypeScript port copyright (C) 2026 Randommist.
+Original revision 478afb8ea9c894d6d8b961583aa557e2f63d6198
+https://github.com/HackerPoet/MarbleMarcher
+
+The game code is distributed under GPL-2.0-or-later, without warranty.
+See marble/COPYING.txt. Changes include ported physics and rendering, browser
+controls, menus, progress tracking, graphics settings and platform integration.
+
+Music by PettyTheft. Sound effects and artwork from Marble Marcher.
+The original OGG music and WAV effects are included. See vorbis-notices.txt
+for decoder credits.
+The author identifies the asset license as Creative Commons Share Alike.
+https://github.com/HackerPoet/MarbleMarcher/issues/24#issuecomment-459944598
+The upstream comment does not specify a version.
+
+Orbitron by Matt McInerney, SIL OFL 1.1, see marble/OFL.txt.
+Inconsolata by Raph Levien, see marble/LICENSE.txt (CC BY-SA 3.0).
+Manrope, SIL OFL 1.1, see Manrope-OFL.txt in the build.

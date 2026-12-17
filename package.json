@@ -1,0 +1,27 @@
+{
+  "name": "marblemarcher",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "physics": "node scripts/physics.mjs",
+    "test": "node scripts/physics.mjs --test && npm run physics && node --experimental-strip-types --test scripts/*.test.mjs",
+    "predev": "npm run physics",
+    "dev": "vite",
+    "prebuild": "npm run physics",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "bench": "npm run build && node scripts/bench.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/manrope": "^5.3.2",
+    "@wasm-audio-decoders/ogg-vorbis": "0.1.20"
+  },
+  "devDependencies": {
+    "@webgpu/types": "^0.1.74",
+    "playwright-core": "1.60.0",
+    "typescript": "~5.9.3",
+    "vite": "^7.3.8",
+    "wawoff2": "2.0.1"
+  },
+  "license": "GPL-2.0-or-later"
+}
